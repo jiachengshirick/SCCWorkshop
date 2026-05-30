@@ -9,7 +9,7 @@ import { createApp } from '../src/app.js';
 
 test('MCP post broadcasts to a websocket client (end to end)', async () => {
   const db = openDb(':memory:');
-  seed(db, { cioCount: 2, cioPassword: 'pw', commentCount: 10 });
+  seed(db, { sccaCount: 2, sccaPassword: 'pw', commentCount: 10 });
   const bus = new EventBus();
   const sessionStore = new Map();
   const server = http.createServer(createApp({ db, bus, sessionStore }));

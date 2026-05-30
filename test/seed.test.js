@@ -5,7 +5,7 @@ import { seed } from '../src/seed.js';
 
 test('seed populates categories, users, and hundreds of comments deterministically', () => {
   const db = makeTestDb();
-  seed(db, { cioCount: 12, cioPassword: 'pw', commentCount: 270 });
+  seed(db, { sccaCount: 12, sccaPassword: 'pw', commentCount: 270 });
 
   const cats = db.prepare('SELECT COUNT(*) c FROM categories').get().c;
   assert.equal(cats, 9, 'expected 8 categories + General');
@@ -16,12 +16,12 @@ test('seed populates categories, users, and hundreds of comments deterministical
   const comments = db.prepare('SELECT COUNT(*) c FROM comments').get().c;
   assert.ok(comments >= 250, `expected >= 250 comments, got ${comments}`);
 
-  const cio1 = db.prepare("SELECT * FROM users WHERE username='cio1'").get();
-  assert.ok(cio1 && cio1.password_hash, 'cio1 should have a password');
+  const scca1 = db.prepare("SELECT * FROM users WHERE username='scca1'").get();
+  assert.ok(scca1 && scca1.password_hash, 'scca1 should have a password');
 
   // deterministic content: same seed -> identical first comment body
   const db2 = makeTestDb();
-  seed(db2, { cioCount: 12, cioPassword: 'pw', commentCount: 270 });
+  seed(db2, { sccaCount: 12, sccaPassword: 'pw', commentCount: 270 });
   const first1 = db.prepare('SELECT body FROM comments ORDER BY id LIMIT 1').get().body;
   const first2 = db2.prepare('SELECT body FROM comments ORDER BY id LIMIT 1').get().body;
   assert.equal(first1, first2, 'seed content must be deterministic');

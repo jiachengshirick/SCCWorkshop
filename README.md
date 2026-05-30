@@ -14,7 +14,7 @@ It's a single Node.js process: web UI + REST API + WebSocket (live danmaku) + a 
 - **Dashboard** — totals, sentiment split, feedback-by-category, trending tags, top regions, average rating, "this week", and a live-viewer count.
 - **Editorial feed** — newest-first, with author, role, category, star rating, product/region chips, tags, sentiment.
 - **Remote MCP server** at `/mcp` with 6 tools (below). The headline flow is two calls: `sign_in(name)` then `post_comment(body)` — no password, no category required.
-- **~270 seeded comments**, ~40 personas + 12 ready CIO logins, 9 categories, deterministic content.
+- **~270 seeded comments**, ~40 personas + 12 ready SCCA workshop logins (`scca1`…`scca12`), 9 categories, deterministic content.
 
 ---
 
@@ -64,7 +64,7 @@ claude mcp add --transport http voc "https://<your-domain>/mcp"
 
 | Tool | Arguments | What it does |
 |------|-----------|--------------|
-| `sign_in` | `name` *or* `username` + `password?` | **Quick:** pass `name` → passwordless join (creates the account if new). **Verified:** pass `username` + `password` → authenticates an existing account (e.g. `cio1` / the workshop password); if the username is new it's created with that password. Binds this session. |
+| `sign_in` | `name` *or* `username` + `password?` | **Quick:** pass `name` → passwordless join (creates the account if new). **Verified:** pass `username` + `password` → authenticates an existing account (e.g. `scca1` / the workshop password); if the username is new it's created with that password. Binds this session. |
 | `post_comment` | `body`, `category?`, `rating?`, `product?`, `region?`, `tags?` | Posts feedback (broadcasts live). `category` defaults to **General**. Any language/Unicode. |
 | `whoami` | — | Who this session is signed in as. |
 | `list_categories` | — | Categories + counts. |
@@ -76,7 +76,7 @@ claude mcp add --transport http voc "https://<your-domain>/mcp"
 ## Accounts
 
 - **Name-only (default):** `sign_in(name)` finds-or-creates an account by display name — perfect for the live demo. No password.
-- **Pre-seeded workshop logins:** `cio1` … `cio12`, password **`swire-voc-2026`** (configurable via `CIO_ACCOUNT_PASSWORD`). Usable on the web login page or via `sign_in(name, password)`.
+- **Pre-seeded workshop logins:** `scca1` … `scca12`, password **`swire-voc-2026`** (configurable via `SCCA_ACCOUNT_PASSWORD`). Usable on the web login page or via `sign_in(username, password)`.
 - The web sign-in page (`/login.html`) offers both quick-join and password login.
 
 ---
@@ -89,8 +89,8 @@ claude mcp add --transport http voc "https://<your-domain>/mcp"
 | `PUBLIC_BASE_URL` | `http://localhost:<PORT>` | Shown in logs / footer |
 | `SESSION_SECRET` | `dev-secret` | Reserved for session signing |
 | `DB_PATH` | `./voc.db` | SQLite file path |
-| `CIO_ACCOUNT_COUNT` | `12` | Number of `cioN` demo logins seeded |
-| `CIO_ACCOUNT_PASSWORD` | `swire-voc-2026` | Password for the `cioN` logins |
+| `SCCA_ACCOUNT_COUNT` | `12` | Number of `sccaN` demo logins seeded |
+| `SCCA_ACCOUNT_PASSWORD` | `swire-voc-2026` | Password for the `sccaN` logins |
 | `SEED_RESET` | `false` | If `true`, `npm run seed` wipes & reseeds |
 
 A `.env` file (copy from `.env.example`) is auto-loaded if present.

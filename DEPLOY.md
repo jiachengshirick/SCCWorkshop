@@ -62,7 +62,7 @@ cd /opt/voc-bbs
 
 npm ci                                       # exact, reproducible install from package-lock.json
 cp .env.example .env
-# edit .env: set PUBLIC_BASE_URL, a strong SESSION_SECRET, and CIO_ACCOUNT_PASSWORD
+# edit .env: set PUBLIC_BASE_URL, a strong SESSION_SECRET, and SCCA_ACCOUNT_PASSWORD
 npm run seed                                 # builds voc.db (~270 mock comments)
 ```
 
@@ -72,8 +72,8 @@ PORT=3000
 PUBLIC_BASE_URL=https://voc.example.com
 SESSION_SECRET=<random-long-string>
 DB_PATH=/opt/voc-bbs/voc.db
-CIO_ACCOUNT_COUNT=12
-CIO_ACCOUNT_PASSWORD=swire-voc-2026
+SCCA_ACCOUNT_COUNT=12
+SCCA_ACCOUNT_PASSWORD=swire-voc-2026
 SEED_RESET=false
 ```
 

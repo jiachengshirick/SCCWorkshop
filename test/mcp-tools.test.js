@@ -7,7 +7,7 @@ import { makeTools } from '../src/mcp/tools.js';
 
 function setup() {
   const db = makeTestDb();
-  seed(db, { cioCount: 2, cioPassword: 'pw', commentCount: 10 });
+  seed(db, { sccaCount: 2, sccaPassword: 'pw', commentCount: 10 });
   const bus = new EventBus();
   const sessionStore = new Map();
   return { tools: makeTools({ db, bus, sessionStore }), db, bus, sessionStore };
@@ -44,20 +44,20 @@ test('unknown category throws', () => {
   assert.throws(() => tools.post_comment({ body: 'hi', category: 'nope' }, 's3'), /unknown category/i);
 });
 
-test('sign_in with password validates against pre-seeded cio account', () => {
+test('sign_in with password validates against pre-seeded scca account', () => {
   const { tools } = setup();
-  const ok = tools.sign_in({ name: 'cio1', password: 'pw' }, 's4');
+  const ok = tools.sign_in({ name: 'scca1', password: 'pw' }, 's4');
   assert.equal(ok.signed_in_as.role, 'cio');
-  assert.throws(() => tools.sign_in({ name: 'cio1', password: 'bad' }, 's5'), /invalid/i);
+  assert.throws(() => tools.sign_in({ name: 'scca1', password: 'bad' }, 's5'), /invalid/i);
 });
 
 test('sign_in with a new username+password creates a credentialed account, then re-verifies', () => {
   const { tools } = setup();
-  const s1 = tools.sign_in({ username: 'alice.cio', password: 'pw123' }, 'b1');
-  assert.equal(s1.signed_in_as.username, 'alice.cio');
+  const s1 = tools.sign_in({ username: 'alice.demo', password: 'pw123' }, 'b1');
+  assert.equal(s1.signed_in_as.username, 'alice.demo');
   // same credentials on a new session resolve to the same account
-  const s2 = tools.sign_in({ username: 'alice.cio', password: 'pw123' }, 'b2');
+  const s2 = tools.sign_in({ username: 'alice.demo', password: 'pw123' }, 'b2');
   assert.equal(s2.signed_in_as.id, s1.signed_in_as.id);
   // wrong password is rejected (verified, not auto-created)
-  assert.throws(() => tools.sign_in({ username: 'alice.cio', password: 'WRONG' }, 'b3'), /invalid/i);
+  assert.throws(() => tools.sign_in({ username: 'alice.demo', password: 'WRONG' }, 'b3'), /invalid/i);
 });

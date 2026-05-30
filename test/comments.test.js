@@ -7,7 +7,7 @@ import { seed } from '../src/seed.js';
 
 test('POST /api/comments requires auth, then creates + lists (Chinese, no category -> General)', async () => {
   const db = makeTestDb();
-  seed(db, { cioCount: 2, cioPassword: 'pw', commentCount: 10 });
+  seed(db, { sccaCount: 2, sccaPassword: 'pw', commentCount: 10 });
   const bus = new EventBus();
   const events = [];
   bus.on('comment:new', (c) => events.push(c));
@@ -58,7 +58,7 @@ test('POST /api/comments requires auth, then creates + lists (Chinese, no catego
 
 test('rapid posting by the same user is rate-limited (429)', async () => {
   const db = makeTestDb();
-  seed(db, { cioCount: 1, cioPassword: 'pw', commentCount: 5 });
+  seed(db, { sccaCount: 1, sccaPassword: 'pw', commentCount: 5 });
   const { url, close } = await withServer(createApp({ db, bus: new EventBus() }));
   const { token } = await (await fetch(`${url}/api/auth/join`, {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Spammer' }),

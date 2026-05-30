@@ -44,10 +44,10 @@ export const PERSONAS = [
   { display_name: 'Olivia Sze', role: 'customer' },
 ];
 
-export function makeCioAccounts(n, password) {
+export function makeSccaAccounts(n, password) {
   return Array.from({ length: n }, (_, i) => ({
-    username: `cio${i + 1}`,
-    display_name: `CIO ${i + 1}`,
+    username: `scca${i + 1}`,
+    display_name: `SCCA ${i + 1}`,
     role: 'cio',
     password,
   }));

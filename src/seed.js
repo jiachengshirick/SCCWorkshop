@@ -2,7 +2,7 @@ import { openDb } from './db.js';
 import { config } from './config.js';
 import { createUser } from './auth.js';
 import { CATEGORIES, PRODUCTS, REGIONS, TAGS, FRAGMENTS } from './data/content.js';
-import { PERSONAS, makeCioAccounts } from './data/personas.js';
+import { PERSONAS, makeSccaAccounts } from './data/personas.js';
 
 // mulberry32 — deterministic PRNG (content is reproducible across deploys).
 function rng(seedInt) {
@@ -18,8 +18,8 @@ const pick = (rnd, arr) => arr[Math.floor(rnd() * arr.length)];
 const SENTIMENTS = ['positive', 'neutral', 'negative'];
 
 export function seed(db, opts = {}) {
-  const cioCount = opts.cioCount ?? config.cioAccountCount;
-  const cioPassword = opts.cioPassword ?? config.cioAccountPassword;
+  const sccaCount = opts.sccaCount ?? config.sccaAccountCount;
+  const sccaPassword = opts.sccaPassword ?? config.sccaAccountPassword;
   const commentCount = opts.commentCount ?? 270;
   const rnd = rng(20260530);
   // Timestamps are spread over the prior ~6 weeks relative to seed time, so the
@@ -42,12 +42,12 @@ export function seed(db, opts = {}) {
       tagId[label] = i.lastInsertRowid;
     }
 
-    // users: personas + cio accounts
+    // users: personas + scca workshop accounts
     const users = [];
     PERSONAS.forEach((p, i) => {
       users.push(createUser(db, { username: `user${i + 1}`, display_name: p.display_name, role: p.role }));
     });
-    for (const acc of makeCioAccounts(cioCount, cioPassword)) {
+    for (const acc of makeSccaAccounts(sccaCount, sccaPassword)) {
       users.push(createUser(db, acc));
     }
 

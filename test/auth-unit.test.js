@@ -17,10 +17,10 @@ test('findOrCreateByName creates then returns the same user', () => {
 
 test('signInWithPassword validates credentials', () => {
   const db = makeTestDb();
-  createUser(db, { username: 'cio1', display_name: 'CIO One', role: 'cio', password: 'pw' });
-  const ok = signInWithPassword(db, 'cio1', 'pw');
+  createUser(db, { username: 'scca1', display_name: 'CIO One', role: 'cio', password: 'pw' });
+  const ok = signInWithPassword(db, 'scca1', 'pw');
   assert.ok(ok.token);
-  assert.throws(() => signInWithPassword(db, 'cio1', 'wrong'), /invalid/i);
+  assert.throws(() => signInWithPassword(db, 'scca1', 'wrong'), /invalid/i);
   assert.throws(() => signInWithPassword(db, 'nope', 'pw'), /invalid/i);
 });
 

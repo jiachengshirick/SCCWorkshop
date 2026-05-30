@@ -7,7 +7,7 @@ import { seed } from '../src/seed.js';
 
 test('GET /api/stats returns aggregates matching seed', async () => {
   const db = makeTestDb();
-  seed(db, { cioCount: 2, cioPassword: 'pw', commentCount: 50 });
+  seed(db, { sccaCount: 2, sccaPassword: 'pw', commentCount: 50 });
   const { url, close } = await withServer(createApp({ db, bus: new EventBus() }));
   const stats = await (await fetch(`${url}/api/stats`)).json();
   assert.equal(stats.total, 50);
@@ -19,7 +19,7 @@ test('GET /api/stats returns aggregates matching seed', async () => {
 
 test('GET /api/categories lists 9 categories with counts', async () => {
   const db = makeTestDb();
-  seed(db, { cioCount: 2, cioPassword: 'pw', commentCount: 30 });
+  seed(db, { sccaCount: 2, sccaPassword: 'pw', commentCount: 30 });
   const { url, close } = await withServer(createApp({ db, bus: new EventBus() }));
   const { categories } = await (await fetch(`${url}/api/categories`)).json();
   assert.equal(categories.length, 9);
