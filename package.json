@@ -6,9 +6,9 @@
   "description": "Voice of Customers BBS — mocked workshop demo (web UI + REST + WebSocket danmaku + remote MCP)",
   "engines": { "node": ">=20" },
   "scripts": {
-    "start": "node src/server.js",
-    "seed": "node src/seed.js",
-    "dev": "node --watch src/server.js",
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "seed": "node --env-file-if-exists=.env src/seed.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
     "test": "node --test"
   },
   "dependencies": {
