@@ -9,8 +9,6 @@ const danmaku = createDanmaku(stage, $('bullets'), { lanes: 6 });
 
 let categories = [];
 let activeCat = '';
-let seedPool = [];
-let seedIdx = 0;
 
 /* ---------------- helpers ---------------- */
 function timeAgo(iso) {
@@ -76,7 +74,6 @@ async function loadFeed(category = '') {
   const q = category ? `?category=${encodeURIComponent(category)}&limit=40` : '?limit=40';
   const { comments } = await api.comments(q);
   $('feed').innerHTML = comments.map((c) => commentCard(c)).join('');
-  if (comments.length) seedPool = comments;
 }
 
 function prependFeed(c) {
@@ -143,13 +140,9 @@ async function initAuthUi() {
   renderSignedInBox(user);
 }
 
-/* ---------------- danmaku + websocket ---------------- */
-function startSeedDanmaku() {
-  setInterval(() => {
-    if (seedPool.length) { danmaku.fire(seedPool[seedIdx % seedPool.length]); seedIdx++; }
-  }, 1300);
-}
-
+/* ---------------- live websocket ---------------- */
+// The danmaku wall stays quiet until a comment is posted — then exactly one
+// bullet scrolls across for that message (no continuous auto-scroll).
 function connectWs() {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   let ws; let retry = 0;
@@ -159,12 +152,9 @@ function connectWs() {
     ws.onmessage = (ev) => {
       let msg; try { msg = JSON.parse(ev.data); } catch { return; }
       if (msg.type === 'comment') {
-        danmaku.fire(msg.data, { live: true });
+        danmaku.fire(msg.data, { live: true }); // one scroll per posted message
         prependFeed(msg.data);
         const el = $('statTotal'); el.textContent = Number(el.textContent || 0) + 1;
-        seedPool.unshift(msg.data); // keep recycling it on the wall
-      } else if (msg.type === 'backlog' && Array.isArray(msg.data)) {
-        if (msg.data.length) seedPool = msg.data.concat(seedPool).slice(0, 80);
       } else if (msg.type === 'live_count') {
         $('liveCount').textContent = `● ${msg.data} watching`;
       }
@@ -187,6 +177,5 @@ function connectWs() {
   } catch (e) {
     console.error('init failed', e);
   }
-  startSeedDanmaku();
   connectWs();
 })();

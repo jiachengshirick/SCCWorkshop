@@ -50,3 +50,14 @@ test('sign_in with password validates against pre-seeded cio account', () => {
   assert.equal(ok.signed_in_as.role, 'cio');
   assert.throws(() => tools.sign_in({ name: 'cio1', password: 'bad' }, 's5'), /invalid/i);
 });
+
+test('sign_in with a new username+password creates a credentialed account, then re-verifies', () => {
+  const { tools } = setup();
+  const s1 = tools.sign_in({ username: 'alice.cio', password: 'pw123' }, 'b1');
+  assert.equal(s1.signed_in_as.username, 'alice.cio');
+  // same credentials on a new session resolve to the same account
+  const s2 = tools.sign_in({ username: 'alice.cio', password: 'pw123' }, 'b2');
+  assert.equal(s2.signed_in_as.id, s1.signed_in_as.id);
+  // wrong password is rejected (verified, not auto-created)
+  assert.throws(() => tools.sign_in({ username: 'alice.cio', password: 'WRONG' }, 'b3'), /invalid/i);
+});

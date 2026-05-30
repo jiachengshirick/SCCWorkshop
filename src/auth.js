@@ -74,6 +74,33 @@ export function signInWithPassword(db, username, password) {
   return { user, token: createSession(db, user.id) };
 }
 
+// Username + password sign-in for MCP agents: verifies an existing account, or
+// creates it on first use if the username is new. (The web /login stays strict —
+// see signInWithPassword. This is the convenient agent path.)
+export function signInOrRegister(db, { username, password, display_name }) {
+  const id = String(username || '').trim();
+  if (!id) { const e = new Error('username is required'); e.code = 'BAD_INPUT'; throw e; }
+  if (!password) { const e = new Error('password is required'); e.code = 'BAD_INPUT'; throw e; }
+  let user = db.prepare('SELECT * FROM users WHERE username = ? COLLATE NOCASE OR display_name = ? COLLATE NOCASE').get(id, id);
+  if (user) {
+    if (user.password_hash) {
+      if (!bcrypt.compareSync(password, user.password_hash)) {
+        const e = new Error('invalid username or password'); e.code = 'INVALID_CREDS'; throw e;
+      }
+    } else {
+      // a name-created (passwordless) account claims a password on first credentialed sign-in
+      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(bcrypt.hashSync(password, 10), user.id);
+    }
+  } else {
+    let uname = slugifyUsername(id);
+    if (db.prepare('SELECT 1 FROM users WHERE username = ?').get(uname)) {
+      uname = `${uname}.${crypto.randomBytes(2).toString('hex')}`;
+    }
+    user = createUser(db, { username: uname, display_name: display_name || id, role: 'customer', password });
+  }
+  return { user, token: createSession(db, user.id) };
+}
+
 export function getUserByToken(db, token) {
   if (!token) return null;
   const row = db.prepare(

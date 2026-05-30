@@ -1,4 +1,4 @@
-import { findOrCreateByName, signInWithPassword, getUserByToken, publicUser } from '../auth.js';
+import { findOrCreateByName, signInOrRegister, getUserByToken, publicUser } from '../auth.js';
 import { createComment, listComments, listCategories, getStats } from '../comments-service.js';
 
 // sessionStore: Map<sessionId, { userId, token }>
@@ -14,8 +14,11 @@ function currentUser(db, sessionStore, sessionId, explicitToken) {
 
 export function makeTools({ db, bus, sessionStore }) {
   return {
-    sign_in({ name, password }, sessionId) {
-      const result = password ? signInWithPassword(db, name, password) : findOrCreateByName(db, name);
+    sign_in({ name, username, password }, sessionId) {
+      const id = String(username || name || '').trim();
+      const result = password
+        ? signInOrRegister(db, { username: id, password, display_name: name || username })
+        : findOrCreateByName(db, id);
       sessionStore.set(sessionId, { userId: result.user.id, token: result.token });
       return { signed_in_as: publicUser(result.user), token: result.token };
     },

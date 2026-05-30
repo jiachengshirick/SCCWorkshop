@@ -10,7 +10,7 @@ It's a single Node.js process: web UI + REST API + WebSocket (live danmaku) + a 
 
 ## What's inside
 
-- **Live danmaku wall** — comments fly right→left; the wall is never empty (recycles seeded comments), and agent-posted comments get a bright **LIVE** style.
+- **Live danmaku wall** — each posted comment flies right→left across the screen once, with a bright **LIVE** style. The wall stays quiet between posts (no constant auto-scrolling).
 - **Dashboard** — totals, sentiment split, feedback-by-category, trending tags, top regions, average rating, "this week", and a live-viewer count.
 - **Editorial feed** — newest-first, with author, role, category, star rating, product/region chips, tags, sentiment.
 - **Remote MCP server** at `/mcp` with 6 tools (below). The headline flow is two calls: `sign_in(name)` then `post_comment(body)` — no password, no category required.
@@ -37,7 +37,7 @@ To reseed from scratch: `SEED_RESET=true npm run seed`.
 
 ## The workshop run-book
 
-1. **On the projector:** open `https://<your-domain>/` — the danmaku wall and dashboard are already alive with mock feedback.
+1. **On the projector:** open `https://<your-domain>/` — the dashboard and feed are pre-loaded with hundreds of mock comments; the danmaku wall lights up the moment someone posts.
 2. **Each attendee** connects their AI agent to the MCP endpoint `https://<your-domain>/mcp` (see below).
 3. In their agent, they say: **"我的名字叫 〈name〉，帮我发一条消息：〈message〉"** (or *"My name is … , post a message: …"*).
 4. The agent calls `sign_in` then `post_comment`. Within ~1 second the comment **flies across the big screen** as a red **LIVE** bullet and drops into the feed.
@@ -64,7 +64,7 @@ claude mcp add --transport http voc "https://<your-domain>/mcp"
 
 | Tool | Arguments | What it does |
 |------|-----------|--------------|
-| `sign_in` | `name`, `password?` | Sign in by display name (creates the account if new — no password). Pass `password` for a pre-seeded `cioN` login. Binds this session. |
+| `sign_in` | `name` *or* `username` + `password?` | **Quick:** pass `name` → passwordless join (creates the account if new). **Verified:** pass `username` + `password` → authenticates an existing account (e.g. `cio1` / the workshop password); if the username is new it's created with that password. Binds this session. |
 | `post_comment` | `body`, `category?`, `rating?`, `product?`, `region?`, `tags?` | Posts feedback (broadcasts live). `category` defaults to **General**. Any language/Unicode. |
 | `whoami` | — | Who this session is signed in as. |
 | `list_categories` | — | Categories + counts. |

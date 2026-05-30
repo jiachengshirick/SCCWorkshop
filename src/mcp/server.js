@@ -18,8 +18,12 @@ function buildServer({ db, bus, sessionStore }) {
 
   server.tool(
     'sign_in',
-    'Sign in to the Voice-of-Customers board by display name. Creates the account if the name is new (no password needed). Optionally pass a password for pre-seeded cioN logins.',
-    { name: z.string().describe('your display name, e.g. "Li Wei"'), password: z.string().optional() },
+    'Sign in to the Voice-of-Customers board. Two ways: (1) quick — pass just `name` (display name) to join, creating the account if new, no password. (2) verified — pass `username` + `password` to authenticate an existing account (e.g. cio1 / the workshop password); if the username is new it is created with that password. Either way this session is bound to the user.',
+    {
+      name: z.string().optional().describe('display name for a quick passwordless join, e.g. "Li Wei"'),
+      username: z.string().optional().describe('account username for a verified login (use together with password)'),
+      password: z.string().optional().describe('password; combined with username/name it verifies an existing account or creates it if new'),
+    },
     wrap(tools.sign_in),
   );
 
