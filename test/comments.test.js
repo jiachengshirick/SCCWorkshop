@@ -55,3 +55,20 @@ test('POST /api/comments requires auth, then creates + lists (Chinese, no catego
   assert.ok(Array.isArray(list.comments) && list.comments.length > 0);
   await close();
 });
+
+test('rapid posting by the same user is rate-limited (429)', async () => {
+  const db = makeTestDb();
+  seed(db, { cioCount: 1, cioPassword: 'pw', commentCount: 5 });
+  const { url, close } = await withServer(createApp({ db, bus: new EventBus() }));
+  const { token } = await (await fetch(`${url}/api/auth/join`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Spammer' }),
+  })).json();
+  const post = (body) => fetch(`${url}/api/comments`, {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ body }),
+  });
+  const first = await post('first message');
+  const second = await post('too fast message');
+  assert.equal(first.status, 201);
+  assert.equal(second.status, 429);
+  await close();
+});

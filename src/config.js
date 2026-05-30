@@ -9,4 +9,5 @@ export const config = {
   cioAccountPassword: process.env.CIO_ACCOUNT_PASSWORD || 'swire-voc-2026',
   seedReset: process.env.SEED_RESET === 'true',
   bodyMaxLen: 500,
+  postRateLimitMs: Number(process.env.POST_RATE_LIMIT_MS) || 800,
 };

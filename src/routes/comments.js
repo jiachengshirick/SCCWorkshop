@@ -17,7 +17,7 @@ export function commentsRouter(db, bus) {
       const c = createComment(db, bus, { userId: u.id, ...req.body, source: 'web' });
       res.status(201).json(c);
     } catch (e) {
-      const status = e.code === 'TOO_LONG' ? 413 : e.code === 'NO_CATEGORY' ? 404 : 400;
+      const status = e.code === 'TOO_LONG' ? 413 : e.code === 'NO_CATEGORY' ? 404 : e.code === 'RATE_LIMIT' ? 429 : 400;
       res.status(status).json({ error: { code: e.code || 'BAD_INPUT', message: e.message } });
     }
   });

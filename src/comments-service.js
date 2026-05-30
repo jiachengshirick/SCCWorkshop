@@ -1,5 +1,15 @@
 import { config } from './config.js';
 
+// Per-db, per-user last-post timestamps for a light rate-limit. Keyed on the db
+// instance via a WeakMap so each test's in-memory db is isolated, while a real
+// server (one db) rate-limits per user across REST + MCP.
+const rateState = new WeakMap();
+function rateMapFor(db) {
+  let m = rateState.get(db);
+  if (!m) { m = new Map(); rateState.set(db, m); }
+  return m;
+}
+
 export function listCategories(db) {
   return db.prepare(`
     SELECT cat.id, cat.key, cat.name, cat.description, cat.icon, cat.color,
@@ -41,10 +51,19 @@ export function createComment(db, bus, { userId, category, body, rating, product
   if (!cat) { const e = new Error('unknown category'); e.code = 'NO_CATEGORY'; throw e; }
   const r = rating == null ? null : Math.max(1, Math.min(5, Math.round(Number(rating))));
   const sentiment = r == null ? 'neutral' : inferSentiment(r);
+
+  // light per-user rate-limit (keeps the wall sane if an agent loops)
+  const rl = rateMapFor(db);
+  const now = Date.now();
+  if (now - (rl.get(userId) || 0) < config.postRateLimitMs) {
+    const e = new Error('posting too fast — please wait a moment'); e.code = 'RATE_LIMIT'; throw e;
+  }
+
   const info = db.prepare(`INSERT INTO comments
     (user_id,category_id,body,rating,sentiment,product,region,likes,is_pinned,source,created_at)
     VALUES (?,?,?,?,?,?,?,0,0,?,?)`).run(
     userId, cat.id, text, r, sentiment, product || null, region || null, source || 'web', new Date().toISOString());
+  rl.set(userId, now);
 
   if (Array.isArray(tags)) {
     const sel = db.prepare('SELECT id FROM tags WHERE label = ?');
