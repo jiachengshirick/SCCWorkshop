@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL DEFAULT 'customer',
   avatar_color TEXT NOT NULL DEFAULT '#E61A27',
   password_hash TEXT,
+  points INTEGER NOT NULL DEFAULT 0,
+  last_checkin_date TEXT,
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS categories (
@@ -54,10 +56,20 @@ CREATE INDEX IF NOT EXISTS idx_comments_created ON comments(created_at);
 CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token);
 `;
 
+// Add a column to an existing table if it isn't there yet (for DBs seeded before
+// the column existed). Safe to run on every startup.
+function ensureColumn(db, table, column, definition) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+  if (!cols.includes(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+
 export function openDb(path) {
   const db = new Database(path);
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.exec(SCHEMA);
+  // migrations for pre-existing databases
+  ensureColumn(db, 'users', 'points', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(db, 'users', 'last_checkin_date', 'TEXT');
   return db;
 }

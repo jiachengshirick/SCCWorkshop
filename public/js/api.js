@@ -19,8 +19,10 @@ async function req(path, opts = {}) {
 
 export const api = {
   join: (name) => req('/api/auth/join', { method: 'POST', body: JSON.stringify({ name }) }),
+  register: (payload) => req('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   login: (username, password) => req('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }),
   me: () => req('/api/auth/me'),
+  checkin: () => req('/api/checkin', { method: 'POST' }),
   categories: () => req('/api/categories'),
   comments: (q = '') => req(`/api/comments${q}`),
   post: (payload) => req('/api/comments', { method: 'POST', body: JSON.stringify(payload) }),

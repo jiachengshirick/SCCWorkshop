@@ -57,6 +57,13 @@ function buildServer({ db, bus, sessionStore }) {
   );
 
   server.tool(
+    'check_in',
+    'Daily check-in for the signed-in user: awards 10 forum points (once per day) and pops the check-in celebration animation on the big screen. Requires sign_in first.',
+    { token: z.string().optional() },
+    wrap(tools.check_in),
+  );
+
+  server.tool(
     'list_recent_comments',
     'List recent feedback, optionally filtered by category.',
     { category: z.string().optional(), limit: z.number().optional() },

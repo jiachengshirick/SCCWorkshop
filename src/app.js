@@ -5,6 +5,7 @@ import { authRouter } from './routes/auth.js';
 import { categoriesRouter } from './routes/categories.js';
 import { commentsRouter } from './routes/comments.js';
 import { statsRouter } from './routes/stats.js';
+import { checkinRouter } from './routes/checkin.js';
 import { mountMcp } from './mcp/server.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -18,6 +19,7 @@ export function createApp({ db, bus, sessionStore = new Map() }) {
   app.use('/api/categories', categoriesRouter(db));
   app.use('/api/comments', commentsRouter(db, bus));
   app.use('/api/stats', statsRouter(db));
+  app.use('/api/checkin', checkinRouter(db, bus));
 
   mountMcp(app, { db, bus, sessionStore }); // adds /mcp (Task 8)
 

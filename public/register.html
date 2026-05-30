@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Create an account · Voice of Customers</title>
+  <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card reveal">
+      <div class="eyebrow">Swire Coca-Cola · Voice of Customers</div>
+      <h1>Create an account</h1>
+      <p class="lead">Register a username and password so you can sign in any time and collect forum points.</p>
+
+      <form id="registerForm">
+        <label for="regName">Display name</label>
+        <input id="regName" type="text" placeholder="e.g. Li Wei" autocomplete="name" required />
+        <label for="regUser">Username</label>
+        <input id="regUser" type="text" placeholder="e.g. liwei" autocomplete="username" required />
+        <label for="regPass">Password</label>
+        <input id="regPass" type="password" placeholder="choose a password" autocomplete="new-password" required />
+        <button class="pill-btn full" type="submit">Create account →</button>
+      </form>
+
+      <div class="err" id="authErr"></div>
+
+      <a class="back" href="/login.html">Already have an account? Sign in →</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { api, setToken, setStoredUser } from '/js/api.js';
+    const err = document.getElementById('authErr');
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.textContent = '';
+      const name = document.getElementById('regName').value.trim();
+      const username = document.getElementById('regUser').value.trim();
+      const password = document.getElementById('regPass').value;
+      if (!name || !username || !password) { err.textContent = 'Please fill in all fields'; return; }
+      try {
+        const { token, user } = await api.register({ name, username, password });
+        setToken(token);
+        setStoredUser(user);
+        location.href = '/';
+      } catch (ex) {
+        err.textContent = ex.message || 'Registration failed';
+      }
+    });
+  </script>
+</body>
+</html>

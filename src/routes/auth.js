@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { findOrCreateByName, signInWithPassword, createUser, createSession, getUserByToken, publicUser } from '../auth.js';
+import { hasCheckedInToday } from '../checkin-service.js';
 
 export function authRouter(db) {
   const r = Router();
@@ -46,7 +47,7 @@ export function authRouter(db) {
   r.get('/me', (req, res) => {
     const u = getUserByToken(db, (req.headers.authorization || '').replace(/^Bearer /, ''));
     if (!u) return res.status(401).json({ error: { code: 'NO_AUTH', message: 'not signed in' } });
-    res.json({ user: publicUser(u) });
+    res.json({ user: publicUser(u), checkedInToday: hasCheckedInToday(db, u.id) });
   });
 
   return r;

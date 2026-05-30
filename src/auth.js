@@ -33,6 +33,7 @@ export function publicUser(u) {
     display_name: u.display_name,
     role: u.role,
     avatar_color: u.avatar_color,
+    points: u.points ?? 0,
   };
 }
 

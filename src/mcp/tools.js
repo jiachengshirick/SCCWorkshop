@@ -1,5 +1,6 @@
 import { findOrCreateByName, signInOrRegister, getUserByToken, publicUser } from '../auth.js';
 import { createComment, listComments, listCategories, getStats } from '../comments-service.js';
+import { checkIn } from '../checkin-service.js';
 
 // sessionStore: Map<sessionId, { userId, token }>
 function currentUser(db, sessionStore, sessionId, explicitToken) {
@@ -46,6 +47,15 @@ export function makeTools({ db, bus, sessionStore }) {
         source: 'mcp',
       });
       return { posted: { id: c.id, body: c.body, category: c.category, author: c.display_name, created_at: c.created_at } };
+    },
+
+    check_in(args, sessionId) {
+      const u = currentUser(db, sessionStore, sessionId, args?.token);
+      if (!u) { const e = new Error('not signed in — call sign_in first'); e.code = 'NO_AUTH'; throw e; }
+      const r = checkIn(db, bus, u.id);
+      return r.alreadyCheckedIn
+        ? { already_checked_in: true, points: r.points, message: 'You already checked in today.' }
+        : { checked_in: true, awarded: r.awarded, points: r.points, message: `Check-in successful! +${r.awarded} forum points.` };
     },
 
     list_recent_comments({ category, limit = 10 } = {}) {

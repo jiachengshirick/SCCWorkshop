@@ -13,8 +13,10 @@ It's a single Node.js process: web UI + REST API + WebSocket (live danmaku) + a 
 - **Live danmaku wall** — each posted comment flies right→left across the screen once, with a bright **LIVE** style. The wall stays quiet between posts (no constant auto-scrolling).
 - **Dashboard** — totals, sentiment split, feedback-by-category, trending tags, top regions, average rating, "this week", and a live-viewer count.
 - **Editorial feed** — newest-first, with author, role, category, star rating, product/region chips, tags, sentiment.
-- **Remote MCP server** at `/mcp` with 6 tools (below). The headline flow is two calls: `sign_in(name)` then `post_comment(body)` — no password, no category required.
-- **~270 seeded comments**, ~40 personas + 12 ready SCCA workshop logins (`scca1`…`scca12`), 9 categories, deterministic content.
+- **Remote MCP server** at `/mcp` with 7 tools (below). The headline flow is two calls: `sign_in(name)` then `post_comment(body)` — no password, no category required.
+- **Daily check-in + forum points** — signed-in users (web button *or* MCP `check_in`) earn 10 points once per day; every connected screen pops an English "Check-in Successful!" celebration animation.
+- **Accounts** — quick name-only join, username/password registration (`/register.html`), or pre-seeded `scca1`…`scca12`. Anonymous visitors can browse everything but can't post or check in.
+- **~270 seeded comments**, ~40 personas + 12 ready SCCA workshop logins, 9 categories, deterministic content.
 
 ---
 
@@ -67,6 +69,7 @@ claude mcp add --transport http voc "https://<your-domain>/mcp"
 | `sign_in` | `name` *or* `username` + `password?` | **Quick:** pass `name` → passwordless join (creates the account if new). **Verified:** pass `username` + `password` → authenticates an existing account (e.g. `scca1` / the workshop password); if the username is new it's created with that password. Binds this session. |
 | `post_comment` | `body`, `category?`, `rating?`, `product?`, `region?`, `tags?` | Posts feedback (broadcasts live). `category` defaults to **General**. Any language/Unicode. |
 | `whoami` | — | Who this session is signed in as. |
+| `check_in` | — | Daily check-in: awards 10 forum points (once/day) and pops the celebration animation on every connected screen. |
 | `list_categories` | — | Categories + counts. |
 | `list_recent_comments` | `category?`, `limit?` | Recent feedback. |
 | `get_stats` | — | Dashboard statistics. |

@@ -29,6 +29,7 @@ export function attachWebSocket(httpServer, bus, db) {
   });
 
   bus.on('comment:new', (comment) => broadcast({ type: 'comment', data: comment }));
+  bus.on('checkin:new', (checkin) => broadcast({ type: 'checkin', data: checkin }));
 
   // periodic live-count heartbeat for the dashboard
   const interval = setInterval(() => broadcast({ type: 'live_count', data: wss.clients.size }), 5000);
