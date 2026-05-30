@@ -1,0 +1,22 @@
+{
+  "name": "voc-bbs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Voice of Customers BBS — mocked workshop demo (web UI + REST + WebSocket danmaku + remote MCP)",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node src/seed.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "bcryptjs": "2.4.3",
+    "better-sqlite3": "11.10.0",
+    "express": "4.22.2",
+    "ws": "8.21.0",
+    "zod": "3.25.76"
+  }
+}
