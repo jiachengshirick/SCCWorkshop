@@ -1,0 +1,7 @@
+# Voice of Customers — automatic HTTPS + reverse proxy.
+# __DOMAIN__ is replaced with your real domain by deploy/setup.sh.
+# Caddy transparently handles the /ws WebSocket and the /mcp SSE stream.
+__DOMAIN__ {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000
+}
