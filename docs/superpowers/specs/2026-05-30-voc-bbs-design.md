@@ -121,7 +121,7 @@ sessions
 
 ### Seed volume ("hundreds of information everywhere")
 - **8 categories:** Product & Taste · Packaging & Design · Vending & Coolers · Mobile App & Ordering · Delivery & Distribution · Promotions & Loyalty · Sustainability & Recycling · Customer Service
-- **~40 persona users** (mix of customer/staff/region personas) **+ `cio1…cioN` ready-to-use demo logins** (N configurable, default 12).
+- **~40 persona users** (mix of customer/staff/region personas) **+ `cio1…cioN` ready-to-use demo logins** (N configurable, default 12). The demo logins share a documented workshop password (env `CIO_ACCOUNT_PASSWORD`, default printed in the README run-book) so attendees can `sign_in` immediately; persona accounts use random hashes and are not meant for direct login.
 - **~250–300 comments** spread across categories, with ratings, sentiment, product, region, tags, and `created_at` timestamps spread over the prior ~6 weeks (so trends look real).
 - **~15–20 tags** with realistic frequencies for a trending-tags widget.
 
@@ -227,7 +227,7 @@ Plus a **manual workshop run-book** in the README: start server → open board o
 - **Reverse proxy** with WebSocket upgrade headers and SSE-safe settings for `/mcp` (`proxy_buffering off`, long read timeouts). Provide **both** a Caddy config (auto-TLS, simplest) and an nginx + certbot config.
 - **Aliyun security group:** open 80/443 (and 22 for admin).
 - **HTTPS prerequisite (flagged):** remote MCP clients require HTTPS, so a domain pointed at the ECS public IP is needed. Caddy auto-TLS is the recommended easy path; nginx + Let's Encrypt is the alternative.
-- `.env.example`: `PORT`, `PUBLIC_BASE_URL`, `SESSION_SECRET`, `CIO_ACCOUNT_COUNT`, `SEED_RESET`.
+- `.env.example`: `PORT`, `PUBLIC_BASE_URL`, `SESSION_SECRET`, `CIO_ACCOUNT_COUNT`, `CIO_ACCOUNT_PASSWORD`, `SEED_RESET`.
 
 ---
 
