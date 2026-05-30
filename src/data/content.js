@@ -1,0 +1,266 @@
+// Categories: 8 thematic + General (default landing spot for quick name-only posts).
+export const CATEGORIES = [
+  { key: 'product-taste', name: 'Product & Taste', icon: '🥤', color: '#E61A27', description: 'Flavour, sweetness, new SKUs' },
+  { key: 'packaging', name: 'Packaging & Design', icon: '📦', color: '#F59E0B', description: 'Bottles, cans, labels, sizes' },
+  { key: 'vending-coolers', name: 'Vending & Coolers', icon: '🧊', color: '#3B82F6', description: 'Smart fridges & vending machines' },
+  { key: 'mobile-app', name: 'Mobile App & Ordering', icon: '📱', color: '#8B5CF6', description: 'App, e-ordering, payments' },
+  { key: 'delivery', name: 'Delivery & Distribution', icon: '🚚', color: '#10B981', description: 'Stock, cold-chain, on-time' },
+  { key: 'promotions', name: 'Promotions & Loyalty', icon: '🎁', color: '#EC4899', description: 'Campaigns, points, coupons' },
+  { key: 'sustainability', name: 'Sustainability & Recycling', icon: '♻️', color: '#14B8A6', description: 'Bottle return, rPET, carbon' },
+  { key: 'customer-service', name: 'Customer Service', icon: '🎧', color: '#6366F1', description: 'Hotline, complaints, support' },
+  { key: 'general', name: 'General', icon: '💬', color: '#111827', description: 'General voice of customer' },
+];
+
+export const PRODUCTS = [
+  'Coca-Cola', 'Coca-Cola Zero Sugar', 'Sprite', 'Fanta Orange', 'Schweppes Soda',
+  'Minute Maid Pulpy', 'Monster Energy', 'Aquarius', 'Ice Dew Water', 'Authentic Tea House',
+  'Costa Coffee RTD', 'Sprite Lemon+',
+];
+
+export const REGIONS = [
+  'Mainland — Shanghai', 'Mainland — Guangzhou', 'Mainland — Shenzhen', 'Mainland — Hangzhou',
+  'Mainland — Chengdu', 'Mainland — Xiamen', 'Mainland — Wuhan', 'Mainland — Zhengzhou',
+  'Hong Kong', 'Taiwan — Taipei', 'Taiwan — Kaohsiung',
+];
+
+export const TAGS = [
+  'zero-sugar', 'too-sweet', 'great-taste', 'out-of-stock', 'cold-chain', 'app-bug',
+  'slow-delivery', 'great-service', 'price', 'promo', 'recycling', 'packaging',
+  'vending-down', 'new-flavour', 'loyalty-points', 'refund', 'fast-response', 'limited-edition',
+];
+
+// Per-category fragment pools. {p} = product, {r} = region (substituted at seed time).
+export const FRAGMENTS = {
+  'product-taste': {
+    positive: [
+      'The new {p} flavour is fantastic — perfectly balanced, not too sweet.',
+      '{p} tastes even better than before. Whatever the team changed, keep it!',
+      'Finally tried {p} chilled from a cooler in {r} — refreshing and crisp.',
+      'My kids love {p}. We buy it every week here in {r}.',
+      '{p} has the perfect fizz. Best soft drink on the shelf right now.',
+      'The limited-edition {p} is amazing. Please make it permanent!',
+      'Switched to {p} this summer in {r} and never looked back.',
+    ],
+    neutral: [
+      '{p} is fine but I wish there was a smaller sugar-free option.',
+      'Tried {p} in {r}; tastes the same as last year, which is okay.',
+      '{p} is decent, though I prefer it with more ice.',
+      'No strong opinion on {p} — it does the job on a hot day.',
+      '{p} is okay but a bit pricey compared to local brands in {r}.',
+      'The new {p} is alright, still getting used to the aftertaste.',
+    ],
+    negative: [
+      '{p} tasted flat this batch in {r}. Please check carbonation.',
+      'The reformulated {p} is too sweet for me now.',
+      'Bought {p} in {r} and it had almost no fizz. Disappointed.',
+      '{p} tastes watered down lately. Did the recipe change?',
+      'The aftertaste of the new {p} is off. Preferred the old one.',
+      '{p} was warm and flat from the store in {r}.',
+    ],
+  },
+  packaging: {
+    positive: [
+      'Love the new slim can design for {p}.',
+      'The grip bottle for {p} is so much easier to hold.',
+      'The {p} resealable cap is a great touch for on-the-go.',
+      'New {p} label looks premium. Nice redesign!',
+      'The family-size {p} bottle is perfect for parties in {r}.',
+      'Eco-friendly {p} packaging feels lighter and still sturdy.',
+    ],
+    neutral: [
+      'The {p} label print smudges a little but readable.',
+      '{p} packaging is fine, nothing special.',
+      'The new {p} bottle shape is different — takes getting used to.',
+      '{p} cans stack okay in the fridge.',
+      'Packaging for {p} is standard, does the job.',
+      'The {p} multipack wrap is okay but could be easier to open.',
+    ],
+    negative: [
+      'The {p} bottle cap was hard to open in {r}.',
+      'Too much plastic on the {p} multipack.',
+      'The {p} can dented easily on the way to {r}.',
+      'Label on {p} peeled off in the cooler.',
+      'The {p} bottle leaks if you tilt it. Cap seal issue?',
+      'Hard to read the expiry date on {p} packaging.',
+    ],
+  },
+  'vending-coolers': {
+    positive: [
+      'The smart cooler in {r} is always stocked and ice-cold. Great job.',
+      'Tapped my phone and the {p} dropped instantly — love the new vending machine.',
+      'The vending machine in {r} is clean and well-lit. Nice upgrade.',
+      'Cashless vending for {p} in {r} is so convenient.',
+      'The cooler at my gym in {r} keeps {p} perfectly chilled.',
+      'New touchscreen vending machine is fast and easy to use.',
+    ],
+    neutral: [
+      'Vending machine in {r} only takes mobile pay now — fine for me.',
+      'The cooler in {r} is okay, sometimes a bit warm.',
+      'Vending selection for {p} is decent in {r}.',
+      'The machine works, though the screen is a little slow.',
+      'Cooler placement in {r} is okay but a bit out of the way.',
+      'Vending prices for {p} are average in {r}.',
+    ],
+    negative: [
+      'Vending machine in {r} ate my payment and gave no {p}.',
+      'Cooler in {r} was warm again today.',
+      'The vending machine in {r} is always out of {p}.',
+      'Touchscreen on the machine in {r} is unresponsive.',
+      'Tried to buy {p} but the vending machine in {r} rejected every payment.',
+      'The cooler light is broken at the store in {r}.',
+    ],
+  },
+  'mobile-app': {
+    positive: [
+      'Re-ordering {p} on the app took 10 seconds. Smooth!',
+      'The app loyalty rewards are great — redeemed points for {p} easily.',
+      'Love the app — tracking my {p} delivery in {r} in real time.',
+      'App checkout is fast and the {p} promo applied automatically.',
+      'The redesigned app is clean and quick. Well done.',
+      'Push notification told me {p} was back in stock in {r}. Helpful!',
+    ],
+    neutral: [
+      'App is okay but the loyalty tab is hard to find.',
+      'The app works, though search for {p} could be better.',
+      'App is fine, login could be faster.',
+      'Ordering {p} on the app is okay once you get used to it.',
+      'The app UI is alright, a bit cluttered.',
+      'App notifications are okay, sometimes a little late.',
+    ],
+    negative: [
+      'App crashed at checkout when ordering {p}.',
+      'Could not redeem points for {p} in the app — bug?',
+      'The app keeps logging me out in {r}.',
+      'Payment failed three times for {p} on the app.',
+      'App is very slow to load the {p} catalogue in {r}.',
+      'Coupon for {p} would not apply at checkout in the app.',
+    ],
+  },
+  delivery: {
+    positive: [
+      'Delivery of {p} to {r} arrived early and cold.',
+      'Great cold-chain — {p} was perfectly chilled on arrival in {r}.',
+      'Fast restock of {p} at my shop in {r}. Thank you!',
+      'Driver was friendly and {p} delivery to {r} was on time.',
+      'Bulk {p} order to {r} arrived complete and undamaged.',
+      'Same-day delivery of {p} in {r} is a game changer.',
+    ],
+    neutral: [
+      'Delivery to {r} was on time, nothing special.',
+      '{p} delivery to {r} was okay, a little late.',
+      'Order of {p} arrived, packaging was fine.',
+      'Delivery window for {p} in {r} is okay but wide.',
+      'The {p} restock to {r} came as expected.',
+      'Delivery driver for {p} was okay, no issues.',
+    ],
+    negative: [
+      '{p} arrived warm in {r} — cold-chain issue?',
+      '{p} was out of stock for a week in {r}.',
+      'Half my {p} order to {r} was missing.',
+      'Delivery of {p} to {r} was three days late.',
+      'Several {p} bottles arrived cracked in {r}.',
+      'No delivery slot available for {p} in {r} all week.',
+    ],
+  },
+  promotions: {
+    positive: [
+      'The buy-2-get-1 on {p} was a great deal in {r}.',
+      'Loved the {p} summer campaign — fun and great value.',
+      'Scanned the {p} bottle code and won a prize. Awesome promo!',
+      'The loyalty points for {p} add up fast. Great rewards.',
+      'The {p} festival promo in {r} was a hit with my family.',
+      'Coupon for {p} saved me a lot this month. Keep them coming!',
+    ],
+    neutral: [
+      'The promo for {p} was okay, nothing exciting.',
+      "Saw the {p} campaign in {r}, didn't really grab me.",
+      'The {p} discount was alright.',
+      'Loyalty program for {p} is okay, a bit confusing.',
+      'The {p} promo terms were fine, standard stuff.',
+      'Promo for {p} in {r} was average.',
+    ],
+    negative: [
+      'Promo code for {p} did not work at checkout.',
+      'The {p} prize draw never confirmed my entry.',
+      'Loyalty points for {p} disappeared from my account.',
+      'The {p} promo was sold out everywhere in {r} on day one.',
+      'Misleading {p} discount — price was higher at the till in {r}.',
+      'Could not redeem the {p} coupon in {r}.',
+    ],
+  },
+  sustainability: {
+    positive: [
+      'Love that {p} now uses rPET bottles. Keep going!',
+      'Great to see {p} bottle-return points in {r}.',
+      'The lighter {p} packaging cuts waste. Well done.',
+      'Appreciate the recycling campaign for {p} in {r}.',
+      'Glad {p} is moving to 100% recyclable packaging.',
+      'The {p} bottle deposit scheme in {r} works really well.',
+    ],
+    neutral: [
+      'Recycling bins for {p} bottles are okay in {r}.',
+      'The {p} sustainability message is fine.',
+      'rPET {p} bottle feels the same, which is good I guess.',
+      'Recycling info on {p} is okay but small.',
+      'The {p} return scheme in {r} is alright.',
+      'Sustainability effort for {p} seems okay.',
+    ],
+    negative: [
+      'Hard to find bottle-return points in {r}.',
+      'Still too much plastic wrap on {p} multipacks.',
+      'The {p} recycling label is confusing.',
+      'No recycling option for {p} bottles near me in {r}.',
+      'The {p} deposit refund machine in {r} was broken.',
+      'Wish {p} would cut packaging waste faster.',
+    ],
+  },
+  'customer-service': {
+    positive: [
+      'Hotline resolved my {p} complaint in {r} within minutes. Excellent.',
+      'Support replaced my faulty {p} order quickly. Great service!',
+      'The {p} customer service team in {r} was friendly and helpful.',
+      'Got a fast refund for my {p} order. Impressed.',
+      'Live chat sorted my {p} issue in {r} right away.',
+      'Customer care followed up on my {p} feedback. Nice touch.',
+    ],
+    neutral: [
+      'Support replied eventually about my {p} order.',
+      'The {p} hotline was okay, standard help.',
+      'Customer service for {p} in {r} was fine.',
+      'Got my {p} question answered, took a while.',
+      'The {p} support email reply was okay.',
+      'Service for {p} was average, nothing wrong.',
+    ],
+    negative: [
+      'Waited 30 minutes on the hotline about {p} in {r}.',
+      'No reply to my {p} complaint after a week.',
+      'The {p} refund in {r} is still not processed.',
+      'Support kept transferring me about my {p} order.',
+      'Rude response when I asked about {p} in {r}.',
+      'Customer service closed my {p} ticket without resolving it.',
+    ],
+  },
+  general: {
+    positive: [
+      'Great to see Swire Coca-Cola listening to customers!',
+      'This feedback board is a brilliant idea. Thank you!',
+      'Happy to share my thoughts — keep up the good work.',
+      'Love that we can speak directly to the team now.',
+      'Excited to see what improvements come from this.',
+    ],
+    neutral: [
+      'Just checking out the new feedback board.',
+      'Hello from {r}!',
+      'Testing this out, looks neat.',
+      'First time posting here.',
+      'Nice to have a place for feedback.',
+    ],
+    negative: [
+      'Hope someone actually reads these comments.',
+      "Let's see if anything changes from this feedback.",
+      "A bit skeptical, but I'll give feedback a try.",
+      'Please act on what we post here.',
+      'Hope this is not just for show.',
+    ],
+  },
+};
