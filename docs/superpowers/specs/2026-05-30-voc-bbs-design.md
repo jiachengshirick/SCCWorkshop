@@ -23,7 +23,7 @@
 
 ### Success criteria
 1. Fresh load shows a populated board: dashboard numbers, category counts, a readable feed, and a continuously scrolling danmaku wall.
-2. From a clean Claude client, an attendee can connect to the MCP URL, `sign_in` (or `register_account`), and `post_comment`, and **see their comment appear on the danmaku wall within ~1 second**.
+2. From a clean Claude client, a single instruction — *"我的名字叫 X,帮我发一条消息:…"* — drives the agent to connect to the MCP URL, `sign_in(name=X)`, and `post_comment(body=…)`, and the comment **appears on the danmaku wall within ~1 second** (Chinese text included).
 3. The whole thing runs as one systemd-managed Node process behind nginx/Caddy on a single ECS instance.
 
 ---
@@ -120,8 +120,8 @@ sessions
 ```
 
 ### Seed volume ("hundreds of information everywhere")
-- **8 categories:** Product & Taste · Packaging & Design · Vending & Coolers · Mobile App & Ordering · Delivery & Distribution · Promotions & Loyalty · Sustainability & Recycling · Customer Service
-- **~40 persona users** (mix of customer/staff/region personas) **+ `cio1…cioN` ready-to-use demo logins** (N configurable, default 12). The demo logins share a documented workshop password (env `CIO_ACCOUNT_PASSWORD`, default printed in the README run-book) so attendees can `sign_in` immediately; persona accounts use random hashes and are not meant for direct login.
+- **8 feedback categories** + a **General** bucket (the default landing spot for quick name-only posts): Product & Taste · Packaging & Design · Vending & Coolers · Mobile App & Ordering · Delivery & Distribution · Promotions & Loyalty · Sustainability & Recycling · Customer Service · **General**
+- **~40 persona users** (mix of customer/staff/region personas) **+ `cio1…cioN` ready-to-use demo logins** (N configurable, default 12). The demo logins share a documented workshop password (env `CIO_ACCOUNT_PASSWORD`, default printed in the README run-book) for anyone who wants a "real" password login; persona accounts use random hashes and are not meant for direct login. **The default workshop path needs none of this** — `sign_in(name=…)` creates a fresh account for any new display name on the fly.
 - **~250–300 comments** spread across categories, with ratings, sentiment, product, region, tags, and `created_at` timestamps spread over the prior ~6 weeks (so trends look real).
 - **~15–20 tags** with realistic frequencies for a trending-tags widget.
 
@@ -136,7 +136,8 @@ All JSON. Auth via `Authorization: Bearer <token>` where required.
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | POST | `/api/auth/register` | no | Create account → `{token, user}` |
-| POST | `/api/auth/login` | no | Sign in → `{token, user}` |
+| POST | `/api/auth/join` | no | **Find-or-create by display name** (passwordless demo sign-in) → `{token, user}`. MCP `sign_in` shares this logic. |
+| POST | `/api/auth/login` | no | Sign in with username + password → `{token, user}` |
 | GET  | `/api/auth/me` | yes | Current user |
 | GET  | `/api/categories` | no | Categories + post counts |
 | GET  | `/api/comments` | no | List/filter (`?category=&limit=&offset=&sort=`) |
@@ -146,27 +147,33 @@ All JSON. Auth via `Authorization: Bearer <token>` where required.
 
 **Errors:** `{ error: { code, message } }` with appropriate HTTP status (400 validation, 401 auth, 404 unknown category/comment, 409 duplicate username, 413 body too long).
 
-**Validation:** body trimmed, non-empty, ≤ 500 chars; rating coerced to 1..5; category must exist; unknown product/region accepted as free text but length-capped.
+**Validation:** body trimmed, non-empty, ≤ 500 chars, **any language/Unicode accepted** (seed content is English, but live posts may be Chinese, etc.); rating coerced to 1..5; category optional (defaults to **General**) and must exist if given; unknown product/region accepted as free text but length-capped.
 
 ---
 
 ## 5. MCP Server (remote, Streamable HTTP at `/mcp`)
 
-Mounted on the same Express app. Uses the MCP TypeScript/JS SDK's Streamable HTTP transport. **Session model: the MCP session binds to the signed-in user** (keyed by the MCP session id) so the agent flow is "sign in once, then post" with no token juggling. Tools also accept an explicit `token` argument as a fallback for stateless usage.
+Mounted on the same Express app via the MCP JS SDK's Streamable HTTP transport. **Session model: the MCP session binds to the signed-in user** (keyed by the MCP session id), so the agent signs in once and then just posts — no token juggling. Tools also accept an explicit `token` argument as a fallback.
+
+**Primary flow — name + message, nothing else.** The headline demo utterance is:
+> "我的名字叫 Li Wei,请帮我发一条消息:大家好"
+> *("My name is Li Wei, please post a message: Hello everyone")*
+
+The agent fulfills this with two trivial calls: `sign_in(name="Li Wei")` then `post_comment(body="大家好")`. **No password, no category required.** `sign_in` *is* the on-the-fly self-register: a new name creates an account and signs in.
 
 ### Tools
 | Tool | Input | Behavior |
 |---|---|---|
-| `sign_in` | `username`, `password` | Validates creds, binds session to user, returns token + user summary. |
-| `register_account` | `display_name`, optional `username`/`email`/`password` | Creates an account (auto-generates missing fields), binds session, returns creds + token. |
+| `sign_in` | `name` (display name), optional `password` | **Passwordless find-or-create by name** for the demo: signs in if the name exists, otherwise creates the account on the fly, then binds the session. If a `password` is supplied (e.g. for a pre-seeded `cioN` login) it is validated. Returns user summary + token. |
+| `post_comment` | `body`, optional `category` (key or name), `rating`, `product`, `region`, `tags[]` | Requires a signed-in session (or explicit `token`). **`category` is optional** — when omitted the post lands in the **General** bucket. Accepts any language/Unicode (e.g. Chinese). Validates, writes, broadcasts to the danmaku wall, returns the created comment. |
+| `whoami` | — | Returns the user currently bound to this MCP session (lets the agent confirm identity). |
 | `list_categories` | — | Categories with keys, names, descriptions, counts. |
-| `post_comment` | `category` (key or name), `body`, optional `rating`, `product`, `region`, `tags[]` | Requires signed-in session (or `token`). Validates, writes, broadcasts to danmaku, returns created comment. |
 | `list_recent_comments` | optional `category`, `limit` (default 10, max 50) | Recent feedback as structured rows. |
 | `get_stats` | — | Same aggregates as `/api/stats`. |
 
-**Tool errors** are returned as readable MCP tool errors so the agent self-corrects: not signed in, unknown category (lists valid keys), empty/too-long body, invalid rating.
+**Tool errors** are returned as readable MCP tool errors so the agent self-corrects: not signed in (prompt to `sign_in`), unknown category (lists valid keys), empty/too-long body, invalid rating.
 
-A `GET /mcp/health` (or root info) endpoint and a short connection blurb go in the README so attendees can paste the URL into their client.
+A `GET /mcp` info/health response and a short connection blurb go in the README so attendees can paste the URL into their client.
 
 ---
 
@@ -179,7 +186,7 @@ No build step; static files served by Express. Cola-red theme, large-screen frie
   - **Danmaku layer** — absolutely-positioned bullets fly right→left in N lanes, animated via CSS transform + `requestAnimationFrame`. An always-on generator recycles seeded comments so the wall is never empty; live (WebSocket) comments get a bright "LIVE" treatment and priority lane.
   - **Dashboard strip** — total feedback, sentiment split (pos/neu/neg %), feedback-by-category bars, trending tags, top regions, average rating, this-week count, "live now" connection counter.
   - **Feed** — category nav (tabs) + readable list of posts: author avatar/initials, display name, role badge, category, rating stars, product/region chips, tags, relative time. Pagination / "load more".
-  - **Post box** — visible when signed in (web users can also post); otherwise a sign-in prompt.
+  - **Post box** — visible when signed in (web users can also post); category selector defaults to **General**; accepts any language/Unicode. Otherwise a sign-in prompt.
 - **Login / Register page** — simple form hitting `/api/auth/*`; stores token in `localStorage`.
 
 **Client modules**
@@ -212,7 +219,7 @@ Pragmatic `node:test` suite (no heavy frameworks):
 - **Auth:** register → login → `me`; duplicate username 409; bad password 401.
 - **Comments:** create via API → appears in list; validation (empty, too long); unknown category 404.
 - **Stats:** aggregates match seeded counts after a known seed.
-- **MCP tools:** happy path (sign_in → post_comment → list_recent_comments) and key error cases (not signed in, unknown category).
+- **MCP tools:** name-only flow (`sign_in(name)` creates account → `post_comment(body)` lands in General → `list_recent_comments` shows it), Unicode body (Chinese) round-trips, and key error cases (not signed in, unknown category, empty/too-long body).
 - **Broadcast:** posting emits a `comment:new` event (assert via the in-process bus).
 
 Plus a **manual workshop run-book** in the README: start server → open board on projector → connect a client to `/mcp` → sign in → post → confirm bullet appears.
@@ -268,9 +275,10 @@ voc-bbs/
 
 ## 12. Open Decisions Resolved
 - **MCP transport:** Remote Streamable HTTP on the ECS box.
-- **Language:** English (UI + mock content).
+- **MCP UX:** name-only `sign_in` (find-or-create) + category-optional `post_comment`, so "我的名字叫 X,帮我发条消息:…" works in two tool calls.
+- **Language:** English UI + mock content; **live posts accept any language/Unicode** (e.g. Chinese).
 - **Stack:** Single Node.js server, vanilla frontend, SQLite.
 - **Comment display:** Danmaku bullet-screen.
-- **Accounts:** Pre-seeded personas + `cioN` demo logins + on-the-fly MCP `register_account`.
-- **Structure:** Multi-category VoC board with dashboard, trending tags, sentiment.
+- **Accounts:** Passwordless name-based `sign_in` (find-or-create) is the primary path; pre-seeded personas + `cioN`+password logins available too.
+- **Structure:** Multi-category VoC board (8 categories + General) with dashboard, trending tags, sentiment.
 - **Deploy:** Alibaba Cloud ECS, HTTPS via Caddy (recommended) or nginx+certbot.
