@@ -8,7 +8,7 @@ export const CATEGORIES = [
   { key: 'promotions', name: 'Promotions & Loyalty', icon: '🎁', color: '#EC4899', description: 'Campaigns, points, coupons' },
   { key: 'sustainability', name: 'Sustainability & Recycling', icon: '♻️', color: '#14B8A6', description: 'Bottle return, rPET, carbon' },
   { key: 'customer-service', name: 'Customer Service', icon: '🎧', color: '#6366F1', description: 'Hotline, complaints, support' },
-  { key: 'general', name: 'General', icon: '💬', color: '#111827', description: 'General voice of customer' },
+  { key: 'general', name: 'General', icon: '💬', color: '#8896a8', description: 'General voice of customer' },
 ];
 
 export const PRODUCTS = [

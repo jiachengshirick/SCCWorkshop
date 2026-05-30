@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Voice of Customers · Swire Coca-Cola (Workshop Mock)</title>
+  <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/hanken-grotesk-wght.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="masthead reveal" style="animation-delay:.02s">
+    <div class="brand">
+      <span class="eyebrow">Swire Coca-Cola · Live</span>
+      <h1>Voice <span class="amp">of</span> Customers</h1>
+      <div class="sub">Real-time customer feedback wall · <b>powered by your AI agent over MCP</b></div>
+    </div>
+    <div class="session">
+      <span id="whoami"></span>
+      <a id="signinLink" class="pill-btn ghost" href="/login.html">Sign in</a>
+    </div>
+  </header>
+
+  <!-- danmaku broadcast stage -->
+  <section class="stage reveal" id="stage" style="animation-delay:.10s">
+    <div class="stage-hud">
+      <span class="rec"><span class="dot"></span> On Air</span>
+      <span class="stage-title">the customer is talking</span>
+      <span id="liveCount">● — watching</span>
+    </div>
+    <div id="bullets"></div>
+  </section>
+
+  <div class="wrap">
+    <div class="layout">
+      <!-- dashboard -->
+      <aside class="dashboard">
+        <div class="stat-row reveal" style="animation-delay:.16s">
+          <div class="stat"><div class="num red" id="statTotal">—</div><div class="lbl">Total</div></div>
+          <div class="stat"><div class="num" id="statWeek">—</div><div class="lbl">This week</div></div>
+          <div class="stat"><div class="num gold" id="statAvg">—</div><div class="lbl">Avg ★</div></div>
+        </div>
+
+        <div class="card reveal" style="animation-delay:.20s">
+          <h3>Sentiment</h3>
+          <div class="sent-bar" id="sentimentBar"></div>
+          <div class="sent-legend">
+            <span><i class="seg s-positive" style="display:inline-block"></i>Positive</span>
+            <span><i class="seg s-neutral" style="display:inline-block"></i>Neutral</span>
+            <span><i class="seg s-negative" style="display:inline-block"></i>Negative</span>
+          </div>
+        </div>
+
+        <div class="card reveal" style="animation-delay:.24s">
+          <h3>Feedback by category</h3>
+          <ul class="barlist" id="byCategory"></ul>
+        </div>
+
+        <div class="card reveal" style="animation-delay:.28s">
+          <h3>Trending tags</h3>
+          <div class="tags" id="trendingTags"></div>
+        </div>
+
+        <div class="card reveal" style="animation-delay:.32s">
+          <h3>Top regions</h3>
+          <ul class="barlist" id="topRegions"></ul>
+        </div>
+
+        <div class="card reveal" style="animation-delay:.36s">
+          <h3>Top contributors</h3>
+          <ul class="barlist" id="contributors"></ul>
+        </div>
+      </aside>
+
+      <!-- board / feed -->
+      <main class="board">
+        <div class="sec-head reveal" style="animation-delay:.18s">
+          <h2>The Feed</h2>
+          <span class="hint">newest first · live posts drop in at the top</span>
+        </div>
+
+        <div class="tabs reveal" id="tabs" style="animation-delay:.22s"></div>
+
+        <div id="postBox" class="postbox signed-out reveal" style="animation-delay:.26s">
+          <span>Want to post? <a href="/login.html">Sign in</a> — or let your AI agent do it over MCP.</span>
+        </div>
+
+        <div class="feed reveal" id="feed" style="animation-delay:.30s"></div>
+      </main>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>Mock environment for an internal AI coding workshop. Not an official Swire Coca-Cola product.</span>
+    <span class="mcp">Agents connect via MCP at <code id="mcpUrl">/mcp</code></span>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

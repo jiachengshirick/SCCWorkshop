@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in · Voice of Customers</title>
+  <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card reveal">
+      <div class="eyebrow">Swire Coca-Cola · Voice of Customers</div>
+      <h1>Join the wall</h1>
+      <p class="lead">Sign in with just your name — your post appears live on the big screen.</p>
+
+      <form id="joinForm">
+        <label for="joinName">Your display name</label>
+        <input id="joinName" type="text" placeholder="e.g. Li Wei" autocomplete="name" required />
+        <button class="pill-btn full" type="submit">Enter the board →</button>
+      </form>
+
+      <div class="divider">or sign in with a workshop account</div>
+
+      <form id="loginForm">
+        <label for="loginUser">Username</label>
+        <input id="loginUser" type="text" placeholder="cio1" autocomplete="username" />
+        <label for="loginPass">Password</label>
+        <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" />
+        <button class="pill-btn ghost full" type="submit">Sign in</button>
+      </form>
+
+      <div class="err" id="authErr"></div>
+
+      <div class="hint-box">
+        Workshop logins: <code>cio1</code> … <code>cio12</code>, password <code>swire-voc-2026</code>.
+        Or your AI agent can <code>sign_in</code> by name over MCP — no password needed.
+      </div>
+
+      <a class="back" href="/">← Back to the board</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { api, setToken, setStoredUser } from '/js/api.js';
+    const err = document.getElementById('authErr');
+    const onOk = ({ token, user }) => { setToken(token); setStoredUser(user); location.href = '/'; };
+    const fail = (e) => { err.textContent = e.message || 'Something went wrong'; };
+
+    document.getElementById('joinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.textContent = '';
+      const name = document.getElementById('joinName').value.trim();
+      if (!name) return fail({ message: 'Please enter a name' });
+      try { onOk(await api.join(name)); } catch (ex) { fail(ex); }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.textContent = '';
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      try { onOk(await api.login(u, p)); } catch (ex) { fail(ex); }
+    });
+  </script>
+</body>
+</html>
