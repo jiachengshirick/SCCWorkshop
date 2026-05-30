@@ -3,7 +3,30 @@ import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
+import { findOrCreateByName, signInOrRegister } from '../auth.js';
 import { makeTools } from './tools.js';
+
+// Read pre-auth credentials passed as HTTP headers on the MCP connection
+// (e.g. via `mcp-remote --header "X-VOC-Username:scca1"`). Lets a client config
+// carry the login so the agent is signed in automatically — no sign_in call needed.
+export function readCredsFromHeaders(h = {}) {
+  const username = h['x-voc-username'];
+  const password = h['x-voc-password'];
+  const name = h['x-voc-name'];
+  if (username && password) return { kind: 'password', username, password };
+  if (name) return { kind: 'name', name };
+  if (username) return { kind: 'name', name: username };
+  return null;
+}
+
+// Bind an MCP session to a user resolved from header credentials.
+export function autoSignIn(db, sessionStore, sessionId, creds) {
+  if (!creds) return;
+  const result = creds.kind === 'password'
+    ? signInOrRegister(db, { username: creds.username, password: creds.password, display_name: creds.username })
+    : findOrCreateByName(db, creds.name);
+  sessionStore.set(sessionId, { userId: result.user.id, token: result.token });
+}
 
 const ok = (obj) => ({ content: [{ type: 'text', text: JSON.stringify(obj, null, 2) }] });
 const fail = (e) => ({ isError: true, content: [{ type: 'text', text: `Error (${e.code || 'ERR'}): ${e.message}` }] });
@@ -88,9 +111,15 @@ export function mountMcp(app, { db, bus, sessionStore }) {
     let transport = sessionId ? transports.get(sessionId) : undefined;
 
     if (!transport && isInitializeRequest(req.body)) {
+      const creds = readCredsFromHeaders(req.headers);
       transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: () => randomUUID(),
-        onsessioninitialized: (id) => transports.set(id, transport),
+        onsessioninitialized: (id) => {
+          transports.set(id, transport);
+          // auto sign-in from header credentials (invalid creds are ignored —
+          // the agent can still call sign_in manually)
+          try { autoSignIn(db, sessionStore, id, creds); } catch { /* ignore */ }
+        },
       });
       transport.onclose = () => {
         if (transport.sessionId) {

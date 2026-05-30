@@ -62,6 +62,32 @@ claude mcp add --transport http voc "https://<your-domain>/mcp"
 
 **Any stdio-only client** can bridge via `npx mcp-remote https://<your-domain>/mcp`.
 
+**Pre-fill the login (optional).** Pass credentials as HTTP headers so the agent is signed in automatically — no `sign_in` call needed. The server reads `X-VOC-Username`+`X-VOC-Password` (verified login) or `X-VOC-Name` (passwordless) on connect and binds the session.
+
+- Claude Code:
+  ```bash
+  claude mcp add --transport http voc http://localhost:3000/mcp \
+    --header "X-VOC-Username: scca1" --header "X-VOC-Password: swire-voc-2026"
+  ```
+- Claude Desktop (`claude_desktop_config.json`) — note **no space after the colon** (an mcp-remote arg-parsing quirk):
+  ```json
+  {
+    "mcpServers": {
+      "voc": {
+        "command": "npx",
+        "args": [
+          "mcp-remote", "http://localhost:3000/mcp",
+          "--header", "X-VOC-Username:scca1",
+          "--header", "X-VOC-Password:swire-voc-2026"
+        ]
+      }
+    }
+  }
+  ```
+  Passwordless variant: replace the two header args with `"--header", "X-VOC-Name:Li Wei"`.
+
+> Credentials live in plaintext in a local config file — fine for this workshop mock (shared password), not for real secrets.
+
 ### MCP tools
 
 | Tool | Arguments | What it does |
