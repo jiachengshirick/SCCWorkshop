@@ -41,11 +41,11 @@ function buildServer({ db, bus, sessionStore }) {
 
   server.tool(
     'sign_in',
-    'Sign in to the Voice-of-Customers board. Two ways: (1) quick — pass just `name` (display name) to join, creating the account if new, no password. (2) verified — pass `username` + `password` to authenticate an existing account (e.g. scca1 / the workshop password); if the username is new it is created with that password. Either way this session is bound to the user.',
+    'Optional fallback login for MCP sessions that are not already signed in. If the client connected with X-VOC headers, do not ask the user for credentials; call whoami to confirm and then use post_comment/check_in directly. Fallback options: pass just `name` for passwordless join, or pass `username` + `password` for verified login.',
     {
       name: z.string().optional().describe('display name for a quick passwordless join, e.g. "Li Wei"'),
-      username: z.string().optional().describe('account username for a verified login (use together with password)'),
-      password: z.string().optional().describe('password; combined with username/name it verifies an existing account or creates it if new'),
+      username: z.string().optional().describe('fallback account username for verified login; only use when the session is not already signed in'),
+      password: z.string().optional().describe('fallback password for verified login; do not ask for it when whoami already returns a signed-in user'),
     },
     wrap(tools.sign_in),
   );
@@ -66,7 +66,7 @@ function buildServer({ db, bus, sessionStore }) {
 
   server.tool(
     'post_comment',
-    'Post feedback to the Voice-of-Customers board. Appears live on the big screen. Requires sign_in first. category is optional and defaults to General. Any language (including Chinese) is supported.',
+    'Post feedback to the Voice-of-Customers board. Appears live on the big screen. Use directly when this MCP session is header-authenticated; otherwise use the sign_in fallback first. category is optional and defaults to General. Any language (including Chinese) is supported.',
     {
       body: z.string().describe('the message to post'),
       category: z.string().optional().describe('category key or name; defaults to General'),
@@ -81,7 +81,7 @@ function buildServer({ db, bus, sessionStore }) {
 
   server.tool(
     'check_in',
-    'Daily check-in for the signed-in user: awards 10 forum points (once per day) and pops the check-in celebration animation on the big screen. Requires sign_in first.',
+    'Daily check-in for the signed-in user: awards 10 forum points once per day and pops the celebration animation on the big screen. Use directly when this MCP session is header-authenticated; otherwise use the sign_in fallback first.',
     { token: z.string().optional() },
     wrap(tools.check_in),
   );

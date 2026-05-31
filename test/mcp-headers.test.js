@@ -10,6 +10,18 @@ import { EventBus, attachWebSocket } from '../src/realtime.js';
 import { createApp } from '../src/app.js';
 import { readCredsFromHeaders, autoSignIn } from '../src/mcp/server.js';
 
+function parseMcpBody(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('{')) return JSON.parse(trimmed);
+  const data = trimmed
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith('data:'))
+    .map((line) => line.slice(5).trim())
+    .join('\n');
+  return data ? JSON.parse(data) : null;
+}
+
 test('readCredsFromHeaders parses username/password, name, or nothing', () => {
   assert.deepEqual(readCredsFromHeaders({ 'x-voc-username': 'scca1', 'x-voc-password': 'pw' }),
     { kind: 'password', username: 'scca1', password: 'pw' });
@@ -72,4 +84,47 @@ test('initialize with X-VOC headers pre-authenticates: post_comment works withou
 
   ws.close();
   await new Promise((r) => server.close(r));
+});
+
+test('tool descriptions guide agents to use header-authenticated sessions directly', async () => {
+  const db = openDb(':memory:');
+  seed(db, { sccaCount: 2, sccaPassword: 'pw', commentCount: 5 });
+  const bus = new EventBus();
+  const sessionStore = new Map();
+  const server = http.createServer(createApp({ db, bus, sessionStore }));
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const acc = 'application/json, text/event-stream';
+
+  async function rpc(body, sid, extraHeaders = {}) {
+    const res = await fetch(`${base}/mcp`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: acc, ...(sid ? { 'mcp-session-id': sid } : {}), ...extraHeaders },
+      body: JSON.stringify(body),
+    });
+    return {
+      sid: res.headers.get('mcp-session-id') || sid,
+      body: parseMcpBody(await res.text()),
+    };
+  }
+
+  try {
+    const init = await rpc(
+      { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 't', version: '0' } } },
+      null,
+      { 'x-voc-username': 'scca1', 'x-voc-password': 'pw' },
+    );
+    await rpc({ jsonrpc: '2.0', method: 'notifications/initialized' }, init.sid);
+    const list = await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, init.sid);
+
+    const byName = Object.fromEntries(list.body.result.tools.map((tool) => [tool.name, tool]));
+    assert.match(byName.sign_in.description, /fallback/i);
+    assert.match(byName.sign_in.description, /whoami/i);
+    assert.match(byName.post_comment.description, /header-authenticated/i);
+    assert.doesNotMatch(byName.post_comment.description, /Requires sign_in first/i);
+    assert.match(byName.check_in.description, /header-authenticated/i);
+    assert.doesNotMatch(byName.check_in.description, /Requires sign_in first/i);
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
 });

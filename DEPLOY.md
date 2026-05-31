@@ -136,6 +136,21 @@ voc.example.com {
 }
 ```
 
+If the public URL uses both the apex and `www` hostnames, include both names so Caddy obtains certificates for both:
+
+```caddyfile
+rickshi.com, www.rickshi.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000
+}
+```
+
+With the bundled one-shot script, run:
+
+```bash
+sudo env DOMAIN=rickshi.com CADDY_DOMAINS='rickshi.com, www.rickshi.com' bash deploy/setup.sh
+```
+
 ```bash
 sudo systemctl reload caddy
 ```

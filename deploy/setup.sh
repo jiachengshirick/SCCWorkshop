@@ -2,7 +2,7 @@
 #
 # Voice of Customers — one-shot deploy for Alibaba Cloud Linux (RHEL-like, dnf).
 #
-#   sudo DOMAIN=rickshi.com bash deploy/setup.sh
+#   sudo env DOMAIN=rickshi.com CADDY_DOMAINS='rickshi.com, www.rickshi.com' bash deploy/setup.sh
 #
 # Installs Node 20 + build tools, app deps, seeds the DB, runs the app as a
 # systemd service, and puts Caddy (automatic HTTPS) in front. Idempotent —
@@ -13,15 +13,18 @@
 #   * DOMAIN must be ICP-filed (备案) — an unfiled domain is blocked on 80/443
 #     on a mainland Alibaba Cloud ECS, which also breaks Caddy's TLS.
 #   * Aliyun security group must allow inbound 80 + 443 (and 22 for you).
-#   * An A record DOMAIN -> this ECS public IP.
+#   * DNS A records for every CADDY_DOMAINS hostname -> this ECS public IP.
 
 set -euo pipefail
 
 DOMAIN="${DOMAIN:-rickshi.com}"
+CADDY_DOMAINS="${CADDY_DOMAINS:-$DOMAIN}"
+PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-https://$DOMAIN}"
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 echo "==> Project : $APP_DIR"
 echo "==> Domain  : $DOMAIN"
+echo "==> Caddy   : $CADDY_DOMAINS"
 [ "$(id -u)" -eq 0 ] || { echo "Please run as root (sudo)."; exit 1; }
 
 # 1) Node.js 20 + toolchain (better-sqlite3 builds a native addon)
@@ -45,7 +48,7 @@ if [ ! -f .env ]; then
   echo "==> Writing .env"
   cp .env.example .env
   SECRET="$(openssl rand -hex 24 2>/dev/null || echo "change-me-please")"
-  sed -i "s#^PUBLIC_BASE_URL=.*#PUBLIC_BASE_URL=https://$DOMAIN#" .env
+  sed -i "s#^PUBLIC_BASE_URL=.*#PUBLIC_BASE_URL=$PUBLIC_BASE_URL#" .env
   sed -i "s#^SESSION_SECRET=.*#SESSION_SECRET=$SECRET#" .env
   sed -i "s#^DB_PATH=.*#DB_PATH=$APP_DIR/voc.db#" .env
 fi
@@ -89,9 +92,9 @@ UNIT
   fi
 fi
 
-echo "==> Writing /etc/caddy/Caddyfile for $DOMAIN"
+echo "==> Writing /etc/caddy/Caddyfile for $CADDY_DOMAINS"
 mkdir -p /etc/caddy
-sed "s#__DOMAIN__#$DOMAIN#g" deploy/Caddyfile > /etc/caddy/Caddyfile
+sed "s#__CADDY_DOMAINS__#$CADDY_DOMAINS#g" deploy/Caddyfile > /etc/caddy/Caddyfile
 systemctl enable caddy
 systemctl restart caddy
 
@@ -122,5 +125,5 @@ Logs:
 ⚠ If HTTPS or the site doesn't come up, check (in order):
   1) $DOMAIN is ICP-filed (备案) on Alibaba Cloud
   2) Aliyun security group allows inbound 80 + 443
-  3) DNS A record $DOMAIN -> this ECS public IP has propagated
+  3) DNS A records for $CADDY_DOMAINS -> this ECS public IP have propagated
 EOF
